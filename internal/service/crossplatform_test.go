@@ -79,3 +79,38 @@ func TestWindowsArgumentQuotesSpacesAndTrailingSlash(t *testing.T) {
 		t.Fatalf("windowsArgument() = %q, want %q", got, want)
 	}
 }
+
+func TestRemoveManagedFilesPreservesPrivateConfig(t *testing.T) {
+	directory := t.TempDir()
+	configPath := filepath.Join(directory, "config", "config.json")
+	writeConfig(t, configPath, "very-private-token")
+	executable := filepath.Join(directory, "dualmeter")
+	if err := os.WriteFile(executable, []byte("bridge executable"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	systemd, err := BuildSystemdPlan(SystemdOptions{
+		ConfigPath: configPath, Executable: executable, SupportDir: filepath.Dir(configPath), UnitDir: filepath.Join(directory, "systemd", "user"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := systemd.Apply(); err != nil {
+		t.Fatal(err)
+	}
+	if err := removeManagedFile(systemd.UnitPath, "systemd unit"); err != nil {
+		t.Fatal(err)
+	}
+	if err := removeManagedFile(systemd.BinaryPath, "bridge binary"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(configPath); err != nil {
+		t.Fatalf("private config was removed: %v", err)
+	}
+	if _, err := os.Stat(systemd.UnitPath); !os.IsNotExist(err) {
+		t.Fatalf("systemd unit still exists: %v", err)
+	}
+	if _, err := os.Stat(systemd.BinaryPath); !os.IsNotExist(err) {
+		t.Fatalf("managed binary still exists: %v", err)
+	}
+}

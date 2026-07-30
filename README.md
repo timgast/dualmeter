@@ -35,6 +35,39 @@ display access token and the normalized dashboard response.
 See [docs/architecture.md](docs/architecture.md) and
 [docs/protocol.md](docs/protocol.md) for the full design.
 
+## Release installer
+
+The public installer uses GitHub Release binaries, verifies their SHA-256
+checksums, generates an owner-only configuration only on the first install,
+and registers a per-user service. It never uses `sudo`, and upgrades preserve
+the device token and provider configuration.
+
+The public GitHub repository does not exist yet, so the release repository is
+currently a deliberate `__DUALMETER_GITHUB_REPOSITORY__` placeholder in the
+installer. Set it once when publishing the mirror; until then, maintainers can
+exercise the release path explicitly with `DUALMETER_RELEASE_REPOSITORY`.
+
+```sh
+# macOS or Linux, after the public GitHub repository is available.
+curl -fsSL https://raw.githubusercontent.com/OWNER/dualmeter/main/scripts/install.sh \
+  | DUALMETER_RELEASE_REPOSITORY=OWNER/dualmeter sh
+
+# Windows PowerShell, after the public GitHub repository is available.
+$env:DUALMETER_RELEASE_REPOSITORY='OWNER/dualmeter'
+irm https://raw.githubusercontent.com/OWNER/dualmeter/main/scripts/install.ps1 | iex
+```
+
+Set `DUALMETER_VERSION=vX.Y.Z` before running either installer to pin a
+specific release rather than use the current `latest` release. The Windows
+installer accepts `-Uninstall`. On macOS/Linux, run the matching
+`scripts/uninstall.sh` with `DUALMETER_UNINSTALL_CONFIRM=1`. Both paths retain
+the private configuration so a reinstall does not require setting up displays
+again.
+
+Maintainers create a `v*` Git tag to trigger the included GitHub Actions
+workflow. It builds macOS, Linux, and Windows assets plus `checksums.txt`, then
+publishes them as one GitHub Release.
+
 ## Bridge quick start
 
 1. Create an owner-only configuration outside the repository. This generates a

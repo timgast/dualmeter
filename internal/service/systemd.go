@@ -120,3 +120,22 @@ func (plan SystemdPlan) IsActive(ctx context.Context) error {
 	}
 	return nil
 }
+
+// Uninstall removes this user's systemd unit and managed executable while
+// retaining the private bridge configuration and logs for a later reinstall.
+func (plan SystemdPlan) Uninstall(ctx context.Context) error {
+	if _, err := os.Stat(plan.UnitPath); err == nil {
+		if output, err := exec.CommandContext(ctx, "systemctl", "--user", "disable", "--now", SystemdUnitName).CombinedOutput(); err != nil {
+			return fmt.Errorf("stop systemd user service: %w: %s", err, strings.TrimSpace(string(output)))
+		}
+		if err := removeManagedFile(plan.UnitPath, "systemd unit"); err != nil {
+			return err
+		}
+		if output, err := exec.CommandContext(ctx, "systemctl", "--user", "daemon-reload").CombinedOutput(); err != nil {
+			return fmt.Errorf("reload systemd user units: %w: %s", err, strings.TrimSpace(string(output)))
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("inspect systemd unit: %w", err)
+	}
+	return removeManagedFile(plan.BinaryPath, "bridge binary")
+}
