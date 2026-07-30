@@ -1,0 +1,9 @@
+stages:
+  - test
+
+go-test:
+  stage: test
+  image: golang:1.24
+  script:
+    - go vet ./...
+    - go test ./...

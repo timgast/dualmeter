@@ -1,0 +1,5 @@
+{
+  "name": "dualmeter-claude-cowork",
+  "version": "0.1.0",
+  "description": "Report Claude Cowork lifecycle state to a local DualMeter display."
+}

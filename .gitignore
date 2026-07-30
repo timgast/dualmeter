@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+.vscode/
+.pio/
+firmware/.pio/
+firmware/.vscode/
+dualmeter.json
+*.local.json

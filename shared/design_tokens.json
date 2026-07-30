@@ -1,0 +1,23 @@
+{
+  "surface": {
+    "canvas": "#0B0E14",
+    "panel": "#131923",
+    "recessed": "#10151E",
+    "border": "#28313D"
+  },
+  "text": {
+    "primary": "#F2F5F7",
+    "secondary": "#8D98A7"
+  },
+  "provider": {
+    "claude": "#D86A4A",
+    "codex": "#6C63FF"
+  },
+  "state": {
+    "healthy": "#55C2A3",
+    "warning": "#F4B860",
+    "critical": "#E85D75",
+    "offline": "#68717D"
+  },
+  "spacing_px": [4, 8, 12, 16, 24]
+}

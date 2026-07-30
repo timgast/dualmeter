@@ -1,0 +1,32 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -lt 2 ] || [ "$#" -gt 4 ]; then
+  echo "Usage: post-event <claude|codex> <state> [detail] [ttl_seconds]" >&2
+  exit 64
+fi
+
+: "${DUALMETER_URL:?Set DUALMETER_URL, for example http://127.0.0.1:8787}"
+: "${DUALMETER_TOKEN:?Set DUALMETER_TOKEN to the local bridge access token}"
+
+provider=$1
+state=$2
+detail=${3:-}
+ttl=${4:-90}
+safe_detail=$(printf '%s' "$detail" | LC_ALL=C tr -cd '[:alnum:] _.-')
+
+case "$provider" in
+  claude|codex) ;;
+  *) echo "Provider must be claude or codex" >&2; exit 64 ;;
+esac
+
+case "$state" in
+  sleep|idle|thinking|working|attention|completed|limited|error|offline) ;;
+  *) echo "Invalid activity state" >&2; exit 64 ;;
+esac
+
+curl --fail --silent --show-error \
+  -X POST "$DUALMETER_URL/api/v1/events/$provider" \
+  -H "Authorization: Bearer $DUALMETER_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data "{\"state\":\"$state\",\"detail\":\"$safe_detail\",\"ttl_seconds\":$ttl}"

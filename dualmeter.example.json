@@ -1,0 +1,23 @@
+{
+  "listen": "127.0.0.1:8787",
+  "access_token": "replace-with-a-long-random-display-token",
+  "refresh_seconds": 60,
+  "claude": {
+    "enabled": true,
+    "model": "claude-haiku-4-5-20251001",
+    "keychain_service": "Claude Code-credentials"
+  },
+  "codex": {
+    "enabled": true,
+    "app_server_binary": "",
+    "limit_id": ""
+  },
+  "extras": {
+    "claude_fable": {
+      "available": false
+    },
+    "codex_banked_resets": {
+      "available": false
+    }
+  }
+}

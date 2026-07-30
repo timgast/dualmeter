@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DualMeter Dashboard v1",
+  "type": "object",
+  "required": ["schema", "generated_at", "providers"],
+  "properties": {
+    "schema": {"const": 1},
+    "generated_at": {"type": "integer", "minimum": 0},
+    "timezone_offset_seconds": {"type": "integer", "minimum": -50400, "maximum": 50400},
+    "providers": {
+      "type": "object",
+      "required": ["claude", "codex"],
+      "additionalProperties": false,
+      "properties": {
+        "claude": {"$ref": "#/$defs/provider"},
+        "codex": {"$ref": "#/$defs/provider"}
+      }
+    }
+  },
+  "$defs": {
+    "window": {
+      "type": "object",
+      "required": ["available"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "used_percent": {"type": "integer", "minimum": 0, "maximum": 100},
+        "resets_at": {"type": "integer", "minimum": 0}
+      }
+    },
+    "provider": {
+      "type": "object",
+      "required": ["health", "status", "session", "weekly"],
+      "properties": {
+        "health": {"enum": ["ok", "stale", "error", "unavailable"]},
+        "status": {"enum": ["sleep", "idle", "thinking", "working", "attention", "completed", "limited", "error", "offline"]},
+        "status_detail": {"type": "string"},
+        "updated_at": {"type": "integer", "minimum": 0},
+        "last_error": {"type": "string"},
+        "model": {"type": "string"},
+        "limit_name": {"type": "string"},
+        "session": {"$ref": "#/$defs/window"},
+        "weekly": {"$ref": "#/$defs/window"}
+      }
+    }
+  }
+}
