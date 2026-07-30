@@ -148,6 +148,19 @@ func (plan LaunchdPlan) Start(ctx context.Context) error {
 	return nil
 }
 
+// Uninstall stops this exact managed job and removes only the files that
+// DualMeter created. The private configuration and logs intentionally remain.
+func (plan LaunchdPlan) Uninstall(ctx context.Context) error {
+	if runtime.GOOS != "darwin" {
+		return errors.New("launchd bridge service is supported only on macOS")
+	}
+	domain := fmt.Sprintf("gui/%d", plan.options.UserID)
+	// This is intentionally idempotent: a crashed or already-unloaded bridge
+	// must not prevent its private executable and plist from being removed.
+	_ = exec.CommandContext(ctx, "launchctl", "bootout", domain, plan.PlistPath).Run()
+	return plan.RemoveFiles()
+}
+
 func (plan LaunchdPlan) ServiceTarget() string {
 	return fmt.Sprintf("gui/%d/%s", plan.options.UserID, LaunchdLabel)
 }
@@ -199,6 +212,15 @@ func (plan LaunchdPlan) WaitForHealthy(ctx context.Context) error {
 	}
 }
 
+// RemoveFiles is separated from service-manager shutdown so tests and a
+// future recovery tool can verify that uninstall never removes configuration.
+func (plan LaunchdPlan) RemoveFiles() error {
+	if err := removeManagedFile(plan.PlistPath, "LaunchAgent plist"); err != nil {
+		return err
+	}
+	return removeManagedFile(plan.BinaryPath, "bridge binary")
+}
+
 func copyExecutable(source, destination string) error {
 	input, err := os.Open(source)
 	if err != nil {
@@ -247,6 +269,13 @@ func writeAtomic(path string, data []byte, mode os.FileMode) error {
 	}
 	if err := os.Rename(temporaryPath, path); err != nil {
 		return fmt.Errorf("install launchd plist: %w", err)
+	}
+	return nil
+}
+
+func removeManagedFile(path, label string) error {
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("remove managed %s: %w", label, err)
 	}
 	return nil
 }

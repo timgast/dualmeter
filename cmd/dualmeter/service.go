@@ -18,15 +18,17 @@ import (
 
 func runServiceCommand(arguments []string) error {
 	if len(arguments) == 0 {
-		return errors.New("usage: dualmeter service <install|status> [options]")
+		return errors.New("usage: dualmeter service <install|status|uninstall> [options]")
 	}
 	switch arguments[0] {
 	case "install":
 		return runServiceInstall(arguments[1:])
 	case "status":
 		return runServiceStatus(arguments[1:])
+	case "uninstall":
+		return runServiceUninstall(arguments[1:])
 	default:
-		return errors.New("usage: dualmeter service <install|status> [options]")
+		return errors.New("usage: dualmeter service <install|status|uninstall> [options]")
 	}
 }
 
@@ -81,6 +83,31 @@ func runServiceStatus(arguments []string) error {
 	}
 }
 
+func runServiceUninstall(arguments []string) error {
+	flags := flag.NewFlagSet("service uninstall", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	configPath := flags.String("config", config.DefaultPath(), "bridge config path")
+	apply := flags.Bool("apply", false, "stop and remove the managed bridge service")
+	if err := flags.Parse(arguments); err != nil {
+		return err
+	}
+	if !*apply {
+		fmt.Println("Preview only. Re-run with --apply to stop the managed bridge and remove its managed files.")
+		fmt.Println("The private configuration, provider credentials, and bridge logs are preserved.")
+		return nil
+	}
+	switch runtime.GOOS {
+	case "darwin":
+		return uninstallMacOSService(*configPath)
+	case "linux":
+		return uninstallSystemdService(*configPath)
+	case "windows":
+		return uninstallWindowsTask(*configPath)
+	default:
+		return fmt.Errorf("managed bridge service is not supported on %s", runtime.GOOS)
+	}
+}
+
 func installMacOSService(configPath string, apply bool) error {
 	plan, err := macOSServicePlan(configPath)
 	if err != nil {
@@ -127,6 +154,20 @@ func statusMacOSService(configPath string) error {
 		return err
 	}
 	fmt.Printf("DualMeter LaunchAgent is loaded and healthy at %s\n", endpoint)
+	return nil
+}
+
+func uninstallMacOSService(configPath string) error {
+	plan, err := macOSServicePlan(configPath)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	if err := plan.Uninstall(ctx); err != nil {
+		return err
+	}
+	fmt.Printf("Removed the managed DualMeter bridge. Preserved private configuration at %s.\n", configPath)
 	return nil
 }
 
@@ -198,6 +239,28 @@ func statusSystemdService(configPath string) error {
 	return nil
 }
 
+func uninstallSystemdService(configPath string) error {
+	executable, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("find current executable: %w", err)
+	}
+	options, err := service.DefaultSystemdOptions(configPath, executable)
+	if err != nil {
+		return err
+	}
+	plan, err := service.BuildSystemdPlan(options)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	if err := plan.Uninstall(ctx); err != nil {
+		return err
+	}
+	fmt.Printf("Removed the managed DualMeter bridge. Preserved private configuration at %s.\n", configPath)
+	return nil
+}
+
 func installWindowsTask(configPath string, apply bool) error {
 	executable, err := os.Executable()
 	if err != nil {
@@ -264,6 +327,28 @@ func statusWindowsTask(configPath string) error {
 		return err
 	}
 	fmt.Printf("DualMeter scheduled task is registered and healthy at %s\n", endpoint)
+	return nil
+}
+
+func uninstallWindowsTask(configPath string) error {
+	executable, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("find current executable: %w", err)
+	}
+	options, err := service.DefaultWindowsTaskOptions(configPath, executable)
+	if err != nil {
+		return err
+	}
+	plan, err := service.BuildWindowsTaskPlan(options)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+	defer cancel()
+	if err := plan.Uninstall(ctx); err != nil {
+		return err
+	}
+	fmt.Printf("Removed the managed DualMeter bridge. Preserved private configuration at %s.\n", configPath)
 	return nil
 }
 

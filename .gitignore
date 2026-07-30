@@ -6,3 +6,4 @@ firmware/.pio/
 firmware/.vscode/
 dualmeter.json
 *.local.json
+dist/release/

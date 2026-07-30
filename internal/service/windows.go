@@ -6,6 +6,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -136,4 +137,22 @@ func (plan WindowsTaskPlan) IsActive(ctx context.Context) error {
 		return fmt.Errorf("DualMeter scheduled task is not registered: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 	return nil
+}
+
+// Uninstall removes the per-user scheduled task and managed executable while
+// retaining the private bridge configuration and logs for a later reinstall.
+func (plan WindowsTaskPlan) Uninstall(ctx context.Context) error {
+	if _, err := os.Stat(plan.TaskPath); err == nil {
+		if err := exec.CommandContext(ctx, "schtasks", "/Query", "/TN", WindowsTaskName).Run(); err == nil {
+			if output, err := exec.CommandContext(ctx, "schtasks", "/Delete", "/TN", WindowsTaskName, "/F").CombinedOutput(); err != nil {
+				return fmt.Errorf("delete DualMeter scheduled task: %w: %s", err, strings.TrimSpace(string(output)))
+			}
+		}
+		if err := removeManagedFile(plan.TaskPath, "scheduled task definition"); err != nil {
+			return err
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("inspect scheduled task definition: %w", err)
+	}
+	return removeManagedFile(plan.BinaryPath, "bridge binary")
 }
