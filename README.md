@@ -1,5 +1,7 @@
 # DualMeter
 
+![DualMeter on a CYD, desk view](docs/images/cyd-live-desk-front.jpeg)
+
 DualMeter is a local, privacy-preserving desk display for **Claude Code** and
 **Codex** subscription usage. A host bridge reads the providers locally,
 normalizes the results, and exposes one compact HTTP payload to ESP32 displays.
@@ -35,20 +37,16 @@ display access token and the normalized dashboard response.
 See [docs/architecture.md](docs/architecture.md) and
 [docs/protocol.md](docs/protocol.md) for the full design.
 
-## Display previews
+## DualMeter on CYD
 
-Representative overview renders derived from the current firmware layout and
-shared design tokens. They show the same semantic treatment used by the
-devices—coral Claude, indigo Codex, green bridge health, compact activity
-states, and neutral touch navigation—rather than a literal hardware capture.
+These are photographs of a live CYD running the current DualMeter overview.
+The screen shows the Claude five-hour and seven-day windows, the available
+Codex weekly limit, current work state, bridge health, reset times, and touch
+navigation.
 
-### CYD · 320×240 landscape
+![DualMeter on a CYD, front view](docs/images/cyd-live-frontal.jpeg)
 
-![DualMeter CYD overview preview](docs/images/cyd-overview-preview.png)
-
-### Waveshare ESP32-C6 AMOLED · 480×480
-
-![DualMeter Waveshare C6 overview preview](docs/images/waveshare-c6-overview-preview.png)
+![DualMeter on a CYD, angled desk view](docs/images/cyd-live-desk-angle.jpeg)
 
 ## Release installer
 
@@ -216,6 +214,10 @@ cd firmware
 pio run -e cyd_2432s028r
 pio run -e cyd_2432s028r -t upload
 ```
+
+The desk build in these photos uses the optional
+[CYD Desk Buddy enclosure](https://makerworld.com/en/models/2787810-cyd-desk-buddy-for-bambu-lab-home-assistant).
+Any compatible CYD enclosure will work.
 
 The Waveshare ESP32-C6-Touch-AMOLED-2.16 target uses its CO5300 QSPI display,
 CST9220 touch controller, AXP2101 power rails, 16 MB flash layout, and shared
