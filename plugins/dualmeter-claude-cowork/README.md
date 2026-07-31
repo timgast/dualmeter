@@ -5,8 +5,6 @@ fixed lifecycle state words to the local DualMeter bridge:
 
 - prompt submitted -> `THINKING`
 - a tool starts -> `WORKING`
-- Claude asks for approval -> `NEEDS YOU`
-- a tool or turn fails -> `ERROR`
 - the turn stops -> `DONE` briefly, then normal `IDLE`
 
 It does **not** read or transmit prompts, tool input, tool output, files, or
@@ -36,6 +34,11 @@ On macOS this creates:
 
 Claude Desktop Chat does not run plugin hooks, so this package intentionally
 targets Cowork rather than regular chat.
+
+Cowork's current command-hook API does not expose reliable approval or failure
+events. Those states remain available through the Claude Code integration; this
+plugin deliberately reports only the supported prompt, tool, and completion
+events.
 
 ## Package locally
 

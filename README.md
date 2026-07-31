@@ -200,7 +200,9 @@ zip -r ../../dist/dualmeter-claude-cowork.zip .
 ```
 
 See [plugins/dualmeter-claude-cowork](plugins/dualmeter-claude-cowork) for the
-installation steps and exact privacy boundary.
+installation steps and exact privacy boundary. Cowork currently provides the
+supported prompt, tool, and completion hooks; Claude Code remains the source
+for approval and error states.
 
 ## Firmware
 

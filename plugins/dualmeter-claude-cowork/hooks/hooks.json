@@ -1,77 +1,35 @@
 {
-  "description": "DualMeter activity reporting for Claude Cowork. No prompts, tool input, or tool output leave the computer.",
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["thinking", "prompt", "120"],
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["working", "tool", "120"],
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["attention", "approval", "120"],
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["error", "tool", "12"],
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["completed", "done", "12"],
-            "timeout": 3
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/emit.sh",
-            "args": ["error", "turn", "45"],
-            "timeout": 3
-          }
-        ]
-      }
-    ]
-  }
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/emit.sh\" thinking prompt 120",
+          "timeout": 3
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/emit.sh\" working tool 120",
+          "timeout": 3
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/emit.sh\" completed done 12",
+          "timeout": 3
+        }
+      ]
+    }
+  ]
 }
