@@ -35,6 +35,21 @@ display access token and the normalized dashboard response.
 See [docs/architecture.md](docs/architecture.md) and
 [docs/protocol.md](docs/protocol.md) for the full design.
 
+## Display previews
+
+Representative overview renders derived from the current firmware layout and
+shared design tokens. They show the same semantic treatment used by the
+devices—coral Claude, indigo Codex, green bridge health, compact activity
+states, and neutral touch navigation—rather than a literal hardware capture.
+
+### CYD · 320×240 landscape
+
+![DualMeter CYD overview preview](docs/images/cyd-overview-preview.png)
+
+### Waveshare ESP32-C6 AMOLED · 480×480
+
+![DualMeter Waveshare C6 overview preview](docs/images/waveshare-c6-overview-preview.png)
+
 ## Release installer
 
 The public installer uses GitHub Release binaries, verifies their SHA-256
