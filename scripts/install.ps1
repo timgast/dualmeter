@@ -10,12 +10,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$defaultRepository = '__DUALMETER_GITHUB_REPOSITORY__'
+$defaultRepository = 'timgast/dualmeter'
 if ([string]::IsNullOrWhiteSpace($Repository)) {
     $Repository = $defaultRepository
-}
-if ($Repository -eq $defaultRepository) {
-    throw 'GitHub Releases has not been configured for this source tree. Set DUALMETER_RELEASE_REPOSITORY=OWNER/REPOSITORY after the public repository is created.'
 }
 if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') {
     throw 'DUALMETER_RELEASE_REPOSITORY must be OWNER/REPOSITORY.'

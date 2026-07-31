@@ -3,7 +3,7 @@
 # service and preserves an existing private configuration on upgrades.
 set -eu
 
-default_repository='__DUALMETER_GITHUB_REPOSITORY__'
+default_repository='timgast/dualmeter'
 repository="${DUALMETER_RELEASE_REPOSITORY:-$default_repository}"
 version="${DUALMETER_VERSION:-latest}"
 config_path="${DUALMETER_CONFIG_PATH:-}"
@@ -12,10 +12,6 @@ fail() {
   printf '%s\n' "DualMeter installer: $*" >&2
   exit 1
 }
-
-if [ "$repository" = "$default_repository" ]; then
-  fail "GitHub Releases has not been configured for this source tree. Set DUALMETER_RELEASE_REPOSITORY=OWNER/REPOSITORY after the public repository is created."
-fi
 
 case "$repository" in
   */*) ;;

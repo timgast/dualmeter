@@ -12,7 +12,8 @@ The first baseline includes:
 - A real Claude rate-limit-header adapter, with macOS Keychain credential lookup.
 - An optional Codex app-server rate-limit adapter.
 - Activity events that map to a shared status vocabulary.
-- A CYD (ESP32-2432S028R) Wi-Fi client and a Waveshare ESP32-C6-Touch-AMOLED-2.16 client that render the dual-card overview.
+- A proven CYD (ESP32-2432S028R) Wi-Fi client and an experimental Waveshare
+  ESP32-C6-Touch-AMOLED-2.16 target for the dual-card overview.
 - Crisp, monochrome Claude and ChatGPT/OpenAI marks paired with provider-color
   accents; no mascot or pet glyphs.
 - Mockups, architecture notes, sample config, fixtures, and automated tests.
@@ -28,7 +29,7 @@ Claude Code credentials / headers ─┐
                                   ├─ DualMeter bridge ── HTTP/Wi-Fi ── CYD
 Codex app-server rate limits ─────┘          │
 Codex / Claude hook events ──────────────────┘
-                                             └──────────── Waveshare C6 AMOLED
+                                             └──────────── Waveshare C6 AMOLED (experimental)
 ```
 
 Devices never receive provider credentials. They only receive a short-lived
@@ -55,19 +56,12 @@ checksums, generates an owner-only configuration only on the first install,
 and registers a per-user service. It never uses `sudo`, and upgrades preserve
 the device token and provider configuration.
 
-The public GitHub repository does not exist yet, so the release repository is
-currently a deliberate `__DUALMETER_GITHUB_REPOSITORY__` placeholder in the
-installer. Set it once when publishing the mirror; until then, maintainers can
-exercise the release path explicitly with `DUALMETER_RELEASE_REPOSITORY`.
-
 ```sh
-# macOS or Linux, after the public GitHub repository is available.
-curl -fsSL https://raw.githubusercontent.com/OWNER/dualmeter/main/scripts/install.sh \
-  | DUALMETER_RELEASE_REPOSITORY=OWNER/dualmeter sh
+curl -fsSL https://raw.githubusercontent.com/timgast/dualmeter/main/scripts/install.sh \
+  | sh
 
-# Windows PowerShell, after the public GitHub repository is available.
-$env:DUALMETER_RELEASE_REPOSITORY='OWNER/dualmeter'
-irm https://raw.githubusercontent.com/OWNER/dualmeter/main/scripts/install.ps1 | iex
+# Windows PowerShell
+irm https://raw.githubusercontent.com/timgast/dualmeter/main/scripts/install.ps1 | iex
 ```
 
 Set `DUALMETER_VERSION=vX.Y.Z` before running either installer to pin a
@@ -221,9 +215,11 @@ The desk build in these photos uses the optional
 [CYD Desk Buddy enclosure](https://makerworld.com/en/models/2787810-cyd-desk-buddy-for-bambu-lab-home-assistant).
 Any compatible CYD enclosure will work.
 
-The Waveshare ESP32-C6-Touch-AMOLED-2.16 target uses its CO5300 QSPI display,
-CST9220 touch controller, AXP2101 power rails, 16 MB flash layout, and shared
-I²C peripherals. See [firmware/waveshare-c6/README.md](firmware/waveshare-c6/README.md).
+The experimental Waveshare ESP32-C6-Touch-AMOLED-2.16 target covers its CO5300
+QSPI display, CST9220 touch controller, AXP2101 power rails, 16 MB flash layout,
+and shared I²C peripherals, but it has not completed a clean public build and
+physical hardware validation. See
+[firmware/waveshare-c6/README.md](firmware/waveshare-c6/README.md).
 
 ## Verification
 
@@ -242,3 +238,22 @@ usage data and needs the local bridge URL and display token in its environment.
 Prefer the opt-in installer above for Claude Code and Codex: its private helper
 reads the existing DualMeter configuration at runtime instead of placing the
 display token in an agent configuration file.
+
+## License
+
+DualMeter is available under the [MIT License](LICENSE).
+
+## TODO
+
+Community contributions are welcome for the remaining platform work:
+
+- [ ] Restore a clean PlatformIO build for the experimental Waveshare
+  ESP32-C6-Touch-AMOLED-2.16 target.
+- [ ] Flash the Waveshare C6 target and validate its display, touch, Wi-Fi, and
+  power-management behavior on physical hardware.
+- [ ] Revisit restrained, optional activity animation on the C6 only if its
+  display and rendering headroom make animation appropriate.
+- [ ] Live-test install, upgrade, service recovery, and uninstall on a native
+  Linux host.
+- [ ] Live-test install, upgrade, service recovery, and uninstall on a native
+  Windows host.
